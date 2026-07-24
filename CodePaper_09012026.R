@@ -1,7 +1,9 @@
 
+
 setwd("")
 
 NuProfile = read.csv("NuponixProfileDataAnalysis_30072025.csv", header=T)
+
 
 ##############################################################################################################################################
 ##############################################################################################################################################
@@ -16,6 +18,8 @@ library(tidyr)
 library(ggpmisc)
 library(lme4)
 library(emmeans)
+
+
 
 
 ##############################################################################################################################################
@@ -47,10 +51,12 @@ SummaryStatsNuProfile
 
 
 
-####Figure 1 ####################################
+####Figure 2 ####################################
 Correlations = NuProfile %>% select(14:17, 19:22)
 #Correlations_numeric <- as.data.frame(sapply(Correlations, as.numeric))
 chart.Correlation(Correlations, histogram=TRUE, pch=19)
+
+
 
 
 ###Correlations##
@@ -105,7 +111,7 @@ chart.Correlation(CorrelationsT4CC, histogram=TRUE, pch=19)
 ########################################## SPAD ######################################################
 ########################################################################################################
 
-########################## Figure 2 SPAD height box and whiskers Jan 9, 2026 Jan 9, 2026 ##############
+########################## Figure 3 SPAD height box and whiskers Jan 9, 2026 Jan 9, 2026 ##############
 
 
 # 1) Identify and order the SPAD columns
@@ -234,7 +240,7 @@ emmeans(mixed_chlorophyll_LastMeasurement, pairwise ~ GrowMethod, adjust = "tuke
 ########################################## HEIGHT ######################################################
 ########################################################################################################
 
-########################## Figure 3 height box and whiskers Jan 9, 2026 ##############
+########################## Figure 4 height box and whiskers Jan 9, 2026 ##############
 
 # 1) Identify and order the height columns
 time_cols <- names(NuProfile)[grepl("^Height_", names(NuProfile))]
@@ -396,7 +402,7 @@ emmeans(mixed_heigh_harvest, pairwise ~ GrowMethod, adjust = "tukey")
 ########################################## WEIGHT ######################################################
 ########################################################################################################
 
-########################## Figure 4 weight diff panels Jan 9, 2026 ##############
+########################## Figure 5 weight diff panels Jan 9, 2026 ##############
 
 measurement_cols <- c(
   "WetPlantWeight_g_atHarvest",
@@ -462,6 +468,7 @@ ggplot(df_long_weights,
     axis.text.x = element_text(angle = 45, hjust = 1)
   )
 
+
 ##### stats weight at harvest ####
 
 mixed_wet_weight <- lmer(WetPlantWeight_g_atHarvest ~ GrowMethod + (1|Block), data = NuProfile)
@@ -497,6 +504,7 @@ emmeans(mixed_Buckedweight, pairwise ~ GrowMethod, adjust = "tukey")
 summaryBy(BuckedWeight_g ~GrowMethod, data = NuProfile, FUN = mean, na.rm=T)
 
 
+
 ###################### Percent lost in water etc.  #####
 PercentDryToWetWeight = (NuProfile$DryPlantWeight_g / NuProfile$WetPlantWeight_g_atHarvest) * 100
 AVGDryToWet=mean(PercentDryToWetWeight, na.rm=T)# 34.90 is percent that remains, so approx 65 prcent is lost in water
@@ -514,11 +522,12 @@ mean(PercentColaDryWeight, na.rm=T)# 2.026917 is percent of the cola to the dry 
 sort(PercentColaDryWeight)
 
 
+
 ########################################################################################################
 ########################################## Microbial ######################################################
 ########################################################################################################
 
-########################## Figure 7 Microbial one panel  height box and whiskers Jan 9, 2026 ##############
+########################## Figure 7 Microbial one panel  height box and whiskers Jan 9, 2026 Jan 9, 2026 ##############
 
 
 # Box and whiskers grouped by GrowMethod (all blocks combined)
@@ -609,6 +618,8 @@ NuProfileMeans$Block <- as.character(NuProfileMeans$Block)
 
 head(NuProfileMeans)
 
+
+
 ################# Table ########
 
 CannabsTerpsMean=summaryBy(CBGA + THC + CBC + THCTot + MYRCENE + BORNEOL2 + CARYOPHYLLENE + HUMULENE + 
@@ -617,7 +628,7 @@ CannabsTerpsMean=summaryBy(CBGA + THC + CBC + THCTot + MYRCENE + BORNEOL2 + CARY
 
 write.csv(CannabsTerpsMean, file = "MeanCannabsTerps.csv")
 
-######################### Cannabs Terps Heavy Metals 4 panels fig Jan 9 2026 #########
+######################### Cannabs Terps Heavy Metals 4 panels Figure 6 Jan 9 2026 #########
 
 # color palette
 mycols <- c(
@@ -694,8 +705,57 @@ ggplot(
   )
 
 
-############## Figure S5 ################
 
+
+### Stats on cannabs terps heavy metals###
+mixed_THC <- lmer(THCTot ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_THC)
+anova(mixed_THC)
+emmeans(mixed_THC, pairwise ~ GrowMethod, adjust = "tukey")
+
+#2L - 3L   p =  0.0629
+#2L - CC    p =   0.9998
+#2L - RW    p =   0.0859
+#3L - CC    p =   0.0552
+#3L - RW   p =   0.0013
+#CC - RW    p =  0.0977
+
+
+mixed_TotCannnabs <- lmer(TotCannnabs ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_TotCannnabs)
+anova(mixed_TotCannnabs)
+emmeans(mixed_TotCannnabs, pairwise ~ GrowMethod, adjust = "tukey")
+
+# 2L - 3L    -1.635 0.586 Inf  -2.790  0.0270
+# 2L - CC     0.117 0.586 Inf   0.201  0.9971
+# 2L - RW     1.650 0.586 Inf   2.816  0.0251
+# 3L - CC     1.752 0.586 Inf   2.991  0.0148
+# 3L - RW     3.285 0.586 Inf   5.606 <0.0001
+# CC - RW     1.532 0.586 Inf   2.615  0.0442
+
+
+mixed_TotalTerps <- lmer(TotalTerps ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_TotalTerps)
+anova(mixed_TotalTerps)
+emmeans(mixed_TotalTerps, pairwise ~ GrowMethod, adjust = "tukey")
+# 2L - 3L   0.05000 0.0664 Inf   0.753  0.8752
+# 2L - CC   0.05200 0.0664 Inf   0.784  0.8620
+# 2L - RW  -0.00975 0.0664 Inf  -0.147  0.9989
+# 3L - CC   0.00200 0.0664 Inf   0.030  1.0000
+# 3L - RW  -0.05975 0.0664 Inf  -0.900  0.8046
+# CC - RW  -0.06175 0.0664 Inf  -0.930  0.7885
+
+
+mixed_HeavyMetals <- lmer(TotalHeavyMetals ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_HeavyMetals)
+anova(mixed_HeavyMetals)
+emmeans(mixed_HeavyMetals, pairwise ~ GrowMethod, adjust = "tukey")
+#3L - RW    -5.632 2.3 Inf  -2.446  0.0687
+
+
+
+
+############## Figure S5 ################
 
 df_long_cann <- NuProfileMeans %>%
   pivot_longer(
@@ -757,6 +817,7 @@ ggplot(
     legend.position = "none"
   )
 
+
 # CBGA
 mixed_CBGA <- lmer(CBGA ~ GrowMethod + (1|Block), data = NuProfileMeans)
 summary(mixed_CBGA)
@@ -804,53 +865,6 @@ mixed_BISABOLOL <- lmer(BISABOLOL ~ GrowMethod + (1|Block), data = NuProfileMean
 summary(mixed_BISABOLOL)
 anova(mixed_BISABOLOL)
 emmeans(mixed_BISABOLOL, pairwise ~ GrowMethod, adjust = "tukey")
-
-
-### Stats on cannabs terps heavy metals###
-mixed_THC <- lmer(THCTot ~ GrowMethod + (1|Block), data = NuProfileMeans)
-summary(mixed_THC)
-anova(mixed_THC)
-emmeans(mixed_THC, pairwise ~ GrowMethod, adjust = "tukey")
-
-#2L - 3L   p =  0.0629
-#2L - CC    p =   0.9998
-#2L - RW    p =   0.0859
-#3L - CC    p =   0.0552
-#3L - RW   p =   0.0013
-#CC - RW    p =  0.0977
-
-
-mixed_TotCannnabs <- lmer(TotCannnabs ~ GrowMethod + (1|Block), data = NuProfileMeans)
-summary(mixed_TotCannnabs)
-anova(mixed_TotCannnabs)
-emmeans(mixed_TotCannnabs, pairwise ~ GrowMethod, adjust = "tukey")
-
-# 2L - 3L    -1.635 0.586 Inf  -2.790  0.0270
-# 2L - CC     0.117 0.586 Inf   0.201  0.9971
-# 2L - RW     1.650 0.586 Inf   2.816  0.0251
-# 3L - CC     1.752 0.586 Inf   2.991  0.0148
-# 3L - RW     3.285 0.586 Inf   5.606 <0.0001
-# CC - RW     1.532 0.586 Inf   2.615  0.0442
-
-
-mixed_TotalTerps <- lmer(TotalTerps ~ GrowMethod + (1|Block), data = NuProfileMeans)
-summary(mixed_TotalTerps)
-anova(mixed_TotalTerps)
-emmeans(mixed_TotalTerps, pairwise ~ GrowMethod, adjust = "tukey")
-# 2L - 3L   0.05000 0.0664 Inf   0.753  0.8752
-# 2L - CC   0.05200 0.0664 Inf   0.784  0.8620
-# 2L - RW  -0.00975 0.0664 Inf  -0.147  0.9989
-# 3L - CC   0.00200 0.0664 Inf   0.030  1.0000
-# 3L - RW  -0.05975 0.0664 Inf  -0.900  0.8046
-# CC - RW  -0.06175 0.0664 Inf  -0.930  0.7885
-
-
-
-mixed_HeavyMetals <- lmer(TotalHeavyMetals ~ GrowMethod + (1|Block), data = NuProfileMeans)
-summary(mixed_HeavyMetals)
-anova(mixed_HeavyMetals)
-emmeans(mixed_HeavyMetals, pairwise ~ GrowMethod, adjust = "tukey")
-#3L - RW    -5.632 2.3 Inf  -2.446  0.0687
 
 
 ######################################## Paper Figure S6 ######################################## 
@@ -1047,6 +1061,7 @@ ggplot(NuProfileMeans,
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
+
 ####################### PCA All Figure 9#######################################
 
 #########################estimates Jan 10 2025
@@ -1151,6 +1166,4 @@ print(loadings_all_data)
 head(scores_all)
 #write.table(scores_all, file = "scores_allPCA_02022026.txt", sep = "\t", row.names = FALSE)
 #write.table(loadings_all_data, file = "PCA_all_loadings_02022026.txt", sep = "\t", row.names = F)
-
-
 
