@@ -3,7 +3,6 @@ setwd("")
 
 NuProfile = read.csv("NuponixProfileDataAnalysis_30072025.csv", header=T)
 
-
 ##############################################################################################################################################
 ##############################################################################################################################################
 ###################Libraries ####################################################################################
@@ -17,8 +16,6 @@ library(tidyr)
 library(ggpmisc)
 library(lme4)
 library(emmeans)
-
-
 
 
 ##############################################################################################################################################
@@ -54,8 +51,6 @@ SummaryStatsNuProfile
 Correlations = NuProfile %>% select(14:17, 19:22)
 #Correlations_numeric <- as.data.frame(sapply(Correlations, as.numeric))
 chart.Correlation(Correlations, histogram=TRUE, pch=19)
-
-
 
 
 ###Correlations##
@@ -357,8 +352,6 @@ ggplot(long2,
 
 ##### stats height
 
-
-
 # First measurement ############################
 
 mixed_height1 <- lmer(Height_cm_01052025 ~ GrowMethod + (1|Block), data = NuProfile)
@@ -404,8 +397,6 @@ emmeans(mixed_heigh_harvest, pairwise ~ GrowMethod, adjust = "tukey")
 ########################################################################################################
 
 ########################## Figure 4 weight diff panels Jan 9, 2026 ##############
-
-
 
 measurement_cols <- c(
   "WetPlantWeight_g_atHarvest",
@@ -471,7 +462,6 @@ ggplot(df_long_weights,
     axis.text.x = element_text(angle = 45, hjust = 1)
   )
 
-
 ##### stats weight at harvest ####
 
 mixed_wet_weight <- lmer(WetPlantWeight_g_atHarvest ~ GrowMethod + (1|Block), data = NuProfile)
@@ -507,7 +497,6 @@ emmeans(mixed_Buckedweight, pairwise ~ GrowMethod, adjust = "tukey")
 summaryBy(BuckedWeight_g ~GrowMethod, data = NuProfile, FUN = mean, na.rm=T)
 
 
-
 ###################### Percent lost in water etc.  #####
 PercentDryToWetWeight = (NuProfile$DryPlantWeight_g / NuProfile$WetPlantWeight_g_atHarvest) * 100
 AVGDryToWet=mean(PercentDryToWetWeight, na.rm=T)# 34.90 is percent that remains, so approx 65 prcent is lost in water
@@ -525,16 +514,11 @@ mean(PercentColaDryWeight, na.rm=T)# 2.026917 is percent of the cola to the dry 
 sort(PercentColaDryWeight)
 
 
-
-
-
-
 ########################################################################################################
 ########################################## Microbial ######################################################
 ########################################################################################################
 
-########################## Figure 7 Microbial one panel  height box and whiskers Jan 9, 2026 Jan 9, 2026 ##############
-
+########################## Figure 7 Microbial one panel  height box and whiskers Jan 9, 2026 ##############
 
 
 # Box and whiskers grouped by GrowMethod (all blocks combined)
@@ -625,8 +609,6 @@ NuProfileMeans$Block <- as.character(NuProfileMeans$Block)
 
 head(NuProfileMeans)
 
-
-
 ################# Table ########
 
 CannabsTerpsMean=summaryBy(CBGA + THC + CBC + THCTot + MYRCENE + BORNEOL2 + CARYOPHYLLENE + HUMULENE + 
@@ -712,8 +694,6 @@ ggplot(
   )
 
 
-
-
 ############## Figure S5 ################
 
 
@@ -777,8 +757,6 @@ ggplot(
     legend.position = "none"
   )
 
-
-
 # CBGA
 mixed_CBGA <- lmer(CBGA ~ GrowMethod + (1|Block), data = NuProfileMeans)
 summary(mixed_CBGA)
@@ -828,11 +806,6 @@ anova(mixed_BISABOLOL)
 emmeans(mixed_BISABOLOL, pairwise ~ GrowMethod, adjust = "tukey")
 
 
-
-
-
-
-
 ### Stats on cannabs terps heavy metals###
 mixed_THC <- lmer(THCTot ~ GrowMethod + (1|Block), data = NuProfileMeans)
 summary(mixed_THC)
@@ -878,12 +851,6 @@ summary(mixed_HeavyMetals)
 anova(mixed_HeavyMetals)
 emmeans(mixed_HeavyMetals, pairwise ~ GrowMethod, adjust = "tukey")
 #3L - RW    -5.632 2.3 Inf  -2.446  0.0687
-
-
-
-
-
-
 
 
 ######################################## Paper Figure S6 ######################################## 
@@ -1017,9 +984,6 @@ print(summary(aov(PC2 ~ GrowMethod, data = scores)))
 
 
 
-
-
-
 ############# Stats Linear model on PC1, ############# 
 anova_pc1 <- aov(PC1 ~ Block + GrowMethod, data = scores)
 summary(anova_pc1)
@@ -1083,11 +1047,7 @@ ggplot(NuProfileMeans,
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
-
-
-
-
-####################### PCA All Figure 8#######################################
+####################### PCA All Figure 9#######################################
 
 #########################estimates Jan 10 2025
 
