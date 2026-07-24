@@ -1,6 +1,5 @@
 
-
-setwd("~/Documents/Professional/science/job_cornell/Farms/Nuponix/DataAnalysisNuponixProfile/")
+setwd("")
 
 NuProfile = read.csv("NuponixProfileDataAnalysis_30072025.csv", header=T)
 
@@ -482,6 +481,8 @@ emmeans(mixed_wet_weight, pairwise ~ GrowMethod, adjust = "tukey")
 #2L - CC    P= 0.0360
 #CC - RW    P = 0.0476
 
+summaryBy(WetPlantWeight_g_atHarvest ~ GrowMethod, data = NuProfile, Fun = mean, na.rm=T)
+
 
 mixed_dry_weight <- lmer(DryPlantWeight_g ~ GrowMethod + (1|Block), data = NuProfile)
 summary(mixed_dry_weight)
@@ -502,6 +503,10 @@ summary(mixed_Buckedweight)
 anova(mixed_Buckedweight)
 emmeans(mixed_Buckedweight, pairwise ~ GrowMethod, adjust = "tukey")
 #2L - CC P=0.0241
+
+summaryBy(BuckedWeight_g ~GrowMethod, data = NuProfile, FUN = mean, na.rm=T)
+
+
 
 ###################### Percent lost in water etc.  #####
 PercentDryToWetWeight = (NuProfile$DryPlantWeight_g / NuProfile$WetPlantWeight_g_atHarvest) * 100
@@ -622,7 +627,15 @@ head(NuProfileMeans)
 
 
 
-######################### NOT USEd Cannabs Terps Heavy Metals 4 panels fig Jan 9 2026 #########
+################# Table ########
+
+CannabsTerpsMean=summaryBy(CBGA + THC + CBC + THCTot + MYRCENE + BORNEOL2 + CARYOPHYLLENE + HUMULENE + 
+            VALENCENE + BISABOLOL ~ GrowMethod, data = NuProfileMeans, Fun = mean)
+
+
+write.csv(CannabsTerpsMean, file = "MeanCannabsTerps.csv")
+
+######################### Cannabs Terps Heavy Metals 4 panels fig Jan 9 2026 #########
 
 # color palette
 mycols <- c(
@@ -699,6 +712,127 @@ ggplot(
   )
 
 
+
+
+############## Figure S5 ################
+
+
+df_long_cann <- NuProfileMeans %>%
+  pivot_longer(
+    cols = c(CBGA, CBC, MYRCENE, BORNEOL2, CARYOPHYLLENE, HUMULENE, VALENCENE, BISABOLOL),
+    names_to = "Compound",
+    values_to = "Concentration"
+  ) %>%
+  mutate(
+    Compound = factor(
+      Compound,
+      levels = c("CBGA", "CBC", "MYRCENE", "BORNEOL2", "CARYOPHYLLENE", "HUMULENE", "VALENCENE", "BISABOLOL"),
+      labels = c("CBGA", "CBC", "Myrcene", "Borneol", "Caryophyllene", "Humulene", "Valencene", "Bisabolol")
+    ),
+    GrowMethod = factor(GrowMethod, levels = c("2L", "3L", "CC", "RW"))
+  )
+
+# 2) Plot
+ggplot(
+  df_long_cann,
+  aes(x = GrowMethod, y = Concentration, fill = GrowMethod)
+) +
+  
+  # boxplots
+  geom_boxplot(
+    outlier.shape = NA,
+    width = 0.6,
+    alpha = 0.3
+  ) +
+  
+  # jittered individual points
+  geom_jitter(
+    aes(color = GrowMethod),
+    position = position_jitter(width = 0.15),
+    alpha = 0.7,
+    size = 1.8
+  ) +
+  
+  # one panel per compound
+  facet_wrap(~ Compound, nrow = 2, scales = "free_y") +
+  
+  # colors
+  scale_fill_manual(values = mycols, drop = FALSE) +
+  scale_color_manual(values = mycols, drop = FALSE) +
+  
+  # labels
+  labs(
+    x = "Grow Method",
+    y = "Concentration",
+    title = "Cannabinoids, and Terpenes by Grow Method"
+  ) +
+  
+  # theme 
+  theme_minimal() +
+  theme(
+    strip.text   = element_text(size = 12, face = "bold"),
+    axis.text.x  = element_text(angle = 45, hjust = 1),
+    axis.title   = element_text(size = 14),
+    plot.title   = element_text(size = 16, face = "bold"),
+    legend.position = "none"
+  )
+
+
+
+# CBGA
+mixed_CBGA <- lmer(CBGA ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_CBGA)
+anova(mixed_CBGA)
+emmeans(mixed_CBGA, pairwise ~ GrowMethod, adjust = "tukey")
+
+# CBC
+mixed_CBC <- lmer(CBC ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_CBC)
+anova(mixed_CBC)
+emmeans(mixed_CBC, pairwise ~ GrowMethod, adjust = "tukey")
+
+# Myrcene
+mixed_MYRCENE <- lmer(MYRCENE ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_MYRCENE)
+anova(mixed_MYRCENE)
+emmeans(mixed_MYRCENE, pairwise ~ GrowMethod, adjust = "tukey")
+
+# Borneol
+mixed_BORNEOL <- lmer(BORNEOL2 ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_BORNEOL)
+anova(mixed_BORNEOL)
+emmeans(mixed_BORNEOL, pairwise ~ GrowMethod, adjust = "tukey")
+
+# Caryophyllene
+mixed_CARYOPHYLLENE <- lmer(CARYOPHYLLENE ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_CARYOPHYLLENE)
+anova(mixed_CARYOPHYLLENE)
+emmeans(mixed_CARYOPHYLLENE, pairwise ~ GrowMethod, adjust = "tukey")
+
+# Humulene
+mixed_HUMULENE <- lmer(HUMULENE ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_HUMULENE)
+anova(mixed_HUMULENE)
+emmeans(mixed_HUMULENE, pairwise ~ GrowMethod, adjust = "tukey")
+
+# Valencene
+mixed_VALENCENE <- lmer(VALENCENE ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_VALENCENE)
+anova(mixed_VALENCENE)
+emmeans(mixed_VALENCENE, pairwise ~ GrowMethod, adjust = "tukey")
+
+# Bisabolol
+mixed_BISABOLOL <- lmer(BISABOLOL ~ GrowMethod + (1|Block), data = NuProfileMeans)
+summary(mixed_BISABOLOL)
+anova(mixed_BISABOLOL)
+emmeans(mixed_BISABOLOL, pairwise ~ GrowMethod, adjust = "tukey")
+
+
+
+
+
+
+
 ### Stats on cannabs terps heavy metals###
 mixed_THC <- lmer(THCTot ~ GrowMethod + (1|Block), data = NuProfileMeans)
 summary(mixed_THC)
@@ -746,7 +880,13 @@ emmeans(mixed_HeavyMetals, pairwise ~ GrowMethod, adjust = "tukey")
 #3L - RW    -5.632 2.3 Inf  -2.446  0.0687
 
 
-######################################## Paper Figure S4 ######################################## 
+
+
+
+
+
+
+######################################## Paper Figure S6 ######################################## 
 # 1)  variables 
 vars <- NuProfileMeans %>%
   select(15,17,19, 28:33) #28:33-> terps, 35:42-> unknowns
@@ -898,8 +1038,11 @@ anova(mixed_pc1)
 
 THCOnBucked=NuProfileMeans$THC_mg_g * NuProfileMeans$BuckedWeight_g.mean
 PerPlantTHCEstimate=THCOnBucked/1000 
-sort(PerPlantTHCEstimate)#there is approximately between 1.3-2.8g of THC per plant
+sort(PerPlantTHCEstimate)
 mean(PerPlantTHCEstimate, na.rm=T)
+
+summaryBy(PerPlantTHCEstimate ~ GrowMethod, data = NuProfileMeans, FUN = mean)
+summaryBy(TotCannnabs ~ GrowMethod, data = NuProfileMeans, FUN = mean)
 
 NuProfileMeans <- NuProfileMeans %>%
   mutate(
@@ -1048,4 +1191,6 @@ print(loadings_all_data)
 head(scores_all)
 #write.table(scores_all, file = "scores_allPCA_02022026.txt", sep = "\t", row.names = FALSE)
 #write.table(loadings_all_data, file = "PCA_all_loadings_02022026.txt", sep = "\t", row.names = F)
+
+
 
